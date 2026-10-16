@@ -127,7 +127,7 @@ const GAMES: GameItem[] = [
     title: 'Invisible Room',
     titleZh: '看不见的房间',
     tagline: 'A sound-led puzzle game with printable documents.',
-    taglineZh: '通过声音与纸面资料拼出空间、判断危险。',
+    taglineZh: '没有画面，通过声音与纸面资料拼出空间、判断危险。',
     description: 'Invisible Room is an audio puzzle game with no visuals. As a member of the Paranormal Office, you guide a blind investigator out of danger over a communication link. Listen to environmental sounds and character dialogue, and use the printable documents included with the game to reconstruct the surroundings in your mind, assess dangers, and gradually uncover the truth.',
     descriptionZh: '《看不见的房间》是一款没有画面的声音解谜游戏。你将作为“怪谈办”的成员，通过通讯引导一名失明的探员逃离险境。你需要聆听环境音和角色对话，结合游戏附带的可打印资料，在脑中还原环境、判断危险，逐步揭开真相。',
     genre: ['Sound', 'Puzzle', 'Print'],

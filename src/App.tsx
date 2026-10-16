@@ -12,6 +12,7 @@ export default function App() {
   const [studioInfo] = useState<StudioInfo>(INITIAL_STUDIO_INFO);
   const [selectedGame, setSelectedGame] = useState<GameItem | null>(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isGamesHovered, setIsGamesHovered] = useState(false);
   const [lang, setLang] = useState<Language>('zh');
   const languages: Language[] = ['zh', 'en', 'ja', 'ko'];
   const languageLabels: Record<Language, string> = { zh: '中文', en: 'EN', ja: '日本語', ko: '한국어' };
@@ -65,13 +66,23 @@ export default function App() {
           <img src="/IMG/logo.png" alt="" aria-hidden="true" className="h-5 w-auto shrink-0 sm:h-6" />
           <span>{studioName}</span>
         </button>
-        <div className="space-y-5">
+        <div
+          className="flex flex-col gap-5 py-1"
+          onMouseEnter={() => setIsGamesHovered(true)}
+          onMouseLeave={() => setIsGamesHovered(false)}
+        >
           {games.map((game, idx) => {
             const titleToShow = lang === 'zh'
               ? game.titleZh ?? game.title
               : lang === 'en'
                 ? game.title
                 : game.locales?.[lang]?.title ?? game.title;
+
+            const taglineToShow = lang === 'zh'
+              ? game.taglineZh ?? game.tagline
+              : lang === 'en'
+                ? game.tagline
+                : game.locales?.[lang]?.tagline ?? game.taglineZh ?? game.tagline;
 
             return (
               <motion.div
@@ -81,9 +92,9 @@ export default function App() {
                 transition={{ duration: 0.35, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ x: 4 }}
                 onClick={() => handleSelectGame(game)}
-                className="cursor-pointer group flex items-baseline justify-between py-1 transition-colors"
+                className="cursor-pointer group flex items-center justify-between py-1 transition-colors"
               >
-                <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   {game.icon ? (
                     <img
                       src={game.icon}
@@ -96,13 +107,40 @@ export default function App() {
                       {game.iconEmoji ?? '🎮'}
                     </span>
                   )}
-                  <h2 className="min-w-0 font-display text-sm sm:text-base font-normal text-zinc-800 group-hover:text-zinc-400 transition-colors">
+                  <h2 className="shrink-0 font-display text-sm sm:text-base font-normal text-zinc-800 group-hover:text-zinc-950 transition-colors">
                     {titleToShow}
                   </h2>
+                  <AnimatePresence>
+                    {isGamesHovered && (
+                      <motion.span
+                        key={`tagline-${game.id}`}
+                        initial={{ opacity: 0, x: -8, filter: 'blur(2px)' }}
+                        animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, x: -6, filter: 'blur(1px)' }}
+                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                        className="min-w-0 truncate text-xs sm:text-sm text-zinc-400 group-hover:text-zinc-600 transition-colors font-normal ml-2 sm:ml-3"
+                      >
+                        {taglineToShow}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
-                <span className="text-xs font-mono-code text-zinc-400 group-hover:text-zinc-300 transition-colors ml-4 shrink-0">
-                  {game.releaseYear}
-                </span>
+                <div className="shrink-0 ml-4 flex items-center justify-end">
+                  <AnimatePresence>
+                    {!isGamesHovered && (
+                      <motion.span
+                        key={`year-${game.id}`}
+                        initial={{ opacity: 0, x: 8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 8 }}
+                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="text-xs font-mono-code text-zinc-400 group-hover:text-zinc-500 transition-colors"
+                      >
+                        {game.releaseYear}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </div>
               </motion.div>
             );
           })}

@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DEFAULT_GAMES } from '../data/defaultGames';
 import { Language } from '../types';
-import { GameDetailModal } from './GameDetailModal';
+import { GameDetail } from './GameDetail';
 
 test('game copy is current and festival badges keep awards and selections separate in every language', () => {
   const descriptions = {
@@ -31,9 +31,9 @@ test('game copy is current and festival badges keep awards and selections separa
     assert.equal(groups[0].awards.length, 3);
     assert.deepEqual(groups[1].awards, ['SELECTED INDIE 80']);
     const markup = renderToStaticMarkup(
-      <GameDetailModal game={room} allGames={DEFAULT_GAMES} lang={lang} onClose={() => {}} onSelectGame={() => {}} />,
+      <GameDetail game={room} lang={lang} select={()=>{}} openEvent={()=>{}} />,
     );
-    const awardsSection = markup.match(/<section\b[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+    const awardsSection = markup.match(/<section class="honors"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
     assert.equal((awardsSection.match(/<ul\b/g) ?? []).length, 2);
     assert.equal((awardsSection.match(/viewBox="0 0 48 180"/g) ?? []).length, 4);
     assert.match(awardsSection, /SELECTED <\/span><span[^>]*>INDIE 80<\/span>/);
@@ -41,5 +41,14 @@ test('game copy is current and festival badges keep awards and selections separa
       assert.ok(awardsSection.includes(group.organizer));
       for (const award of group.awards) assert.ok(awardsSection.includes(award));
     }
+  }
+});
+
+test('each localized detail keeps its store link and four screenshots without playable controls',()=>{
+  for(const game of DEFAULT_GAMES) for(const lang of ['zh','en','ja','ko'] as const) {
+    const markup=renderToStaticMarkup(<GameDetail game={game} lang={lang} select={()=>{}} openEvent={()=>{}}/>);
+    assert.ok(markup.includes(game.links[0].url));
+    assert.equal((markup.match(/-thumb\.webp/g)??[]).length,4);
+    assert.doesNotMatch(markup,/class="mini\b|<canvas|<audio|<iframe/);
   }
 });

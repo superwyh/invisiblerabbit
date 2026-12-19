@@ -1,0 +1,10 @@
+.brand:is(:hover,:focus-visible) img{animation:hop .62s cubic-bezier(.24,.76,.25,1)}
+@keyframes hop{20%{transform:scale(1.17,.8)}48%{transform:translateY(-10px) rotate(-10deg)}73%{transform:scale(1.13,.89)}85%{transform:translateY(-3px)}}
+.expanded .detail-top,.expanded .synopsis,.expanded .detail>section{animation:unfold-copy .52s cubic-bezier(.25,.7,.2,1) both}
+.expanded .key-art{transform-origin:50% 0;animation:unfold-art .74s cubic-bezier(.25,.73,.21,1) both}
+.expanded .synopsis{animation-delay:.2s}
+.expanded .detail>section{animation-delay:.28s}
+.expanded .game-icon{animation:lift-icon .5s cubic-bezier(.25,.73,.21,1)}
+@keyframes unfold-copy{from{opacity:0;transform:translateY(-12px)}}
+@keyframes unfold-art{0%{clip-path:inset(0 0 100% 0 round 5px);transform:scale(.965);opacity:.3}100%{clip-path:inset(0 0 0 0 round 5px);transform:none;opacity:1}}
+@keyframes lift-icon{40%{transform:translateY(-4px) rotate(-4deg) scale(1.1)}}

@@ -1,0 +1,56 @@
+.overlay{margin:auto;padding:0;background:#fff;width:min(740px,100% - 28px);max-width:none;max-height:92dvh;border-radius:9px;overscroll-behavior:contain;animation:dialog-in .32s cubic-bezier(.2,.82,.24,1)}
+.overlay::backdrop{background:#10101466;backdrop-filter:blur(4px)}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.982)}}
+.dialog-frame{padding:0 clamp(16px,4vw,28px) 22px}
+.dialog-frame>header{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:10px;position:sticky;top:0;z-index:2;background:#fff}
+.dialog-frame h2{font-size:21px;font-weight:600}
+.dismiss,.photo-controls button{height:44px;width:44px;flex-shrink:0;display:grid;place-items:center}
+.dismiss{border-radius:50%;background:#f2f2f3;color:#19191e;transition:transform .16s,background .16s}
+.dismiss:hover{background:#e6e6e8;transform:scale(1.06)}
+.album-body dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:13px;line-height:1.65;color:#414147;padding-top:16px}
+.album-body dt{color:var(--muted)}
+.album-body section{display:grid;grid-template-columns:.85fr 1.3fr;align-items:center;gap:16px;padding:12px 0 20px;border-top:1px solid var(--rule)}
+.album-body section ul{font-size:14px;letter-spacing:.025em}
+.album-body section ul .text-lg{font-size:24px}
+.album-body section>div>div{padding-inline:35px}
+.album-body section>div svg{width:28px;height:96px}
+.event-game{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px;justify-self:center;text-align:left}
+.event-game img{width:36px;border-radius:4px}
+.event-game:hover{text-decoration:underline;text-underline-offset:4px}
+.photo-controls{display:flex;justify-content:center;align-items:center;gap:14px;font:13px var(--mono);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#19191be8;border-radius:28px;padding-inline:6px}
+.lightbox{background:transparent;color:white;width:100dvw;max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
+.lightbox::backdrop{background:#101011f5}
+.lightbox[open]{display:grid;place-items:center}
+.lightbox .dialog-frame{padding:0;position:relative;width:fit-content;max-width:100%}
+.lightbox .dialog-frame>header{
+  position:absolute;top:max(6px,env(safe-area-inset-top));min-height:0;background:transparent;
+  left:min(calc(100% + 14px),calc(50% + 50dvw - 72px - env(safe-area-inset-right)));
+}
+.lightbox .dialog-frame h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.lightbox .dismiss{background:white;width:48px;height:48px;border-radius:50%;box-shadow:0 2px 14px #1010144a;outline-offset:3px}
+.lightbox .dismiss svg{width:26px;height:26px}
+.full-photo{display:block;cursor:zoom-out!important;touch-action:pan-y pinch-zoom!important}
+.full-photo img{width:auto;height:auto;max-width:calc(100dvw - 32px);max-height:calc(100dvh - 32px);object-fit:contain;animation:dialog-in .25s ease-out}
+.lightbox:has(.photo-controls) .dialog-frame{padding-bottom:54px}
+.lightbox:has(.photo-controls) .full-photo img{max-height:calc(100dvh - 86px)}
+.lightbox .photo-controls{bottom:0}
+.shot-strip,.event-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.event-grid{aspect-ratio:2.42;grid-template-rows:repeat(2,minmax(0,1fr))}
+.event-grid button:first-child{grid-area:1 / 1 / 3 / 3}
+:is(.shot-strip,.event-grid) button{cursor:zoom-in!important;overflow:hidden;position:relative;border-radius:3px}
+:is(.shot-strip,.event-grid) img{transition:transform .28s;width:100%;height:100%;object-fit:cover}
+:is(.shot-strip,.event-grid) svg{position:absolute;bottom:8px;right:8px;filter:drop-shadow(0 0 3px #111);color:#fff;opacity:0;transition:opacity .2s}
+:is(.shot-strip,.event-grid) button:is(:hover,:focus-visible) img{transform:scale(1.045)}
+:is(.shot-strip,.event-grid) button:is(:hover,:focus-visible) svg{opacity:1}
+@media(max-width:580px){
+  .shot-strip{grid-template-columns:repeat(2,1fr)}
+  .dialog-frame h2{font-size:17px}
+  .album-body dl{font-size:12px;gap:5px 10px}
+  .album-body section{grid-template-columns:1fr;gap:4px;padding:8px 0 12px}
+  .event-game{font-size:14px}
+  .event-game img{width:26px}
+  .event-grid{aspect-ratio:1.25;grid-template-rows:2.6fr 1fr;gap:5px}
+  .event-grid button:first-child{grid-area:1 / 1 / 2 / 5}
+  .full-photo img{max-width:100dvw}
+  .lightbox .dialog-frame>header{left:auto;right:12px;top:10px}
+}

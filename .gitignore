@@ -7,3 +7,5 @@ coverage/
 .env*
 !.env.example
 不见兔/
+/images/
+/legacy/

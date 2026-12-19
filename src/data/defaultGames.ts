@@ -1,68 +1,9 @@
-import { GameItem, StudioInfo } from '../types';
+import type { GameItem, Language } from '../types';
 
-export const INITIAL_STUDIO_INFO: StudioInfo = {
-  name: 'INVISIBLE RABBIT',
-  nameZh: '不见兔',
-  tagline: 'INDEPENDENT GAMES FROM BEIJING & SHIJIAZHUANG',
-  taglineZh: '来自北京与石家庄的独立游戏工作室',
-  established: '2025',
-  location: 'Beijing / Shijiazhuang',
-  manifesto: 'Invisible Rabbit is an independent game studio based in Beijing and Shijiazhuang. We develop games for Steam along two parallel paths: experimental works that make room for unfamiliar ideas, and more focused games that take the simple pleasure of play seriously.',
-  manifestoZh: '正式成立于 2025 年，团队分布于北京与石家庄，专注于 Steam 独立游戏开发。我们喜欢尝试新鲜、有趣、与众不同的玩法，尤其热衷于那些打破常规、充满创意的游戏设计。我们相信，游戏的魅力在于不断带来新的体验，也希望通过自己的作品，让玩家发现更多意想不到的乐趣。',
-  socials: [],
-  team: {
-    zh: {
-      label: '团队',
-      intro: '遇见在这个小房间里打造无限游戏的热血生物。',
-      members: [
-        { name: '王兔兔', role: '策划 / 程序', bio: '这个团队人不多，但工种很齐，基本都是我。', image: '/IMG/1.jpg', url: 'https://www.superwyh.com/' },
-        { name: '锅子', role: '美术 / 铲屎', bio: '虽然干活慢一点，但站在那里就很有说服力。', image: '/IMG/2.jpg' },
-        { name: '11', role: '保安', bio: '排便不太顺利，出手倒是很利索。', image: '/IMG/3.png' },
-      ],
-    },
-    en: {
-      label: 'Team',
-      intro: 'Meet the hot-blooded creatures building limitless games in this little room.',
-      members: [
-        { name: 'Wang Tutu', role: 'Design / Programming', bio: 'The team is small, but the roles are surprisingly complete. Most of them are basically me.', image: '/IMG/1.jpg', url: 'https://www.superwyh.com/' },
-        { name: 'Guozi', role: 'Art / Cat Care', bio: 'Works a little slowly, but is convincing just by standing there.', image: '/IMG/2.jpg' },
-        { name: '11', role: 'Security', bio: 'Bathroom business is not always smooth, but the response time definitely is.', image: '/IMG/3.png' },
-      ],
-    },
-    ja: {
-      label: 'チーム',
-      intro: 'この小さな部屋で、無限のゲームをつくっている熱血生物たちに会ってください。',
-      members: [
-        { name: '王兔兔', role: '企画 / プログラム', bio: '人数は多くありませんが、役割はだいたい全部そろっています。ほとんど私です。', image: '/IMG/1.jpg', url: 'https://www.superwyh.com/' },
-        { name: '锅子', role: 'アート / 猫係', bio: '作業は少しゆっくりですが、そこに立っているだけで妙な説得力があります。', image: '/IMG/2.jpg' },
-        { name: '11', role: '警備', bio: 'お通じは少し不安定ですが、動き出すとかなり素早いです。', image: '/IMG/3.png' },
-      ],
-    },
-    ko: {
-      label: '팀',
-      intro: '이 작은 방에서 무한한 게임을 만들고 있는 열혈 생물들을 만나 보세요.',
-      members: [
-        { name: '王兔兔', role: '기획 / 프로그래밍', bio: '팀 인원은 많지 않지만 맡는 일은 꽤 다양합니다. 사실 대부분은 저예요.', image: '/IMG/1.jpg', url: 'https://www.superwyh.com/' },
-        { name: '锅子', role: '아트 / 집사', bio: '일은 조금 느리지만, 거기 서 있기만 해도 이상하게 설득력이 있습니다.', image: '/IMG/2.jpg' },
-        { name: '11', role: '보안', bio: '배변은 조금 답답하지만, 움직일 때 손은 아주 빠릅니다.', image: '/IMG/3.png' },
-      ],
-    },
-  },
-  locales: {
-    ja: {
-      name: 'インビジブル・ラビット',
-      tagline: '北京と石家荘を拠点とするインディーゲームスタジオ',
-      location: '北京 / 石家荘',
-      manifesto: '北京不见兔科技有限公司は2025年に設立され、チームは北京と石家荘に拠点を置き、Steam向けインディーゲーム開発に注力しています。私たちには並行する二つのプロダクトラインがあります。一つはより実験的で探索寄りの作品をつくる冒険のためのライン。もう一つは、ジャンルがより明確でゲームプレイが成熟した作品をつくり、ゲームの最も素朴な楽しさを丁寧に磨き上げるためのラインです。',
-    },
-    ko: {
-      name: '인비저블 래빗',
-      tagline: '베이징과 스자좡을 기반으로 하는 인디 게임 스튜디오',
-      location: '베이징 / 스자좡',
-      manifesto: '베이징 불견토 테크놀로지 유한회사는 2025년에 설립되었으며, 팀은 베이징과 스자좡에 분포해 있고 Steam 인디 게임 개발에 집중하고 있습니다. 우리는 두 개의 제품 라인을 병행합니다. 하나는 더 실험적이고 탐색적인 작품을 만드는 모험의 라인이고, 다른 하나는 장르가 더 분명하고 플레이가 더 성숙한 작품을 만들어 게임의 가장 소박한 즐거움을 제대로 다듬는 라인입니다.',
-    },
-  },
-};
+function steamShots(id: string) {
+  const app = { 'invisible-room': 3533210, 'fight-with-keys': 2309550, 'key-hero': 1807150 }[id];
+  return app ? [1,2,3,4].map(n => ({id: String(n), url: '/media/' + app + '/' + n + '.webp'})) : [];
+}
 
 const GAME_LOCALES = {
   'invisible-room': {
@@ -71,8 +12,8 @@ const GAME_LOCALES = {
       tagline: 'A sound-led puzzle game with printable documents.',
       description: 'Invisible Room is an audio puzzle game with no visuals. As a member of the Paranormal Office, you guide a blind investigator out of danger over a communication link. Listen to environmental sounds and character dialogue, and use the printable documents included with the game to reconstruct the surroundings in your mind, assess dangers, and gradually uncover the truth.',
       awardGroups: [
-        { organizer: 'BOOOM Game Incubation Committee', awards: ['Best in Show Award', 'Applauded Gameplay Award', 'Least Wanted to Be Delayed Award'] },
-        { organizer: 'Tokyo Game Show', awards: ['SELECTED INDIE 80'] },
+        { id: 'booom', organizer: 'BOOOM Game Incubation Committee', awards: ['Best in Show Award', 'Applauded Gameplay Award', 'Least Wanted to Be Delayed Award'] },
+        { id: 'tgs', organizer: 'Tokyo Game Show', awards: ['SELECTED INDIE 80'] },
       ],
     },
     ja: {
@@ -80,8 +21,8 @@ const GAME_LOCALES = {
       tagline: '音と印刷資料で空間と危険を組み立てるパズル。',
       description: '『見えない部屋』は、映像のない音声パズルゲームです。あなたは「怪談室」の一員として、通信を通じて目の見えない捜査員を危険から脱出させます。環境音や登場人物の会話に耳を澄まし、ゲームに付属する印刷可能な資料を手がかりに、頭の中で周囲の状況を再現し、危険を見極めながら、少しずつ真相を解き明かしていきます。',
       awardGroups: [
-        { organizer: 'BOOOM 暴造 ゲームインキュベーション委員会', awards: ['圧巻のグランプリ', '思わず拍手したくなるゲームプレイ賞', 'いちばん延期してほしくない賞'] },
-        { organizer: '東京ゲームショウ', awards: ['SELECTED INDIE 80'] },
+        { id: 'booom', organizer: 'BOOOM 暴造 ゲームインキュベーション委員会', awards: ['圧巻のグランプリ', '思わず拍手したくなるゲームプレイ賞', 'いちばん延期してほしくない賞'] },
+        { id: 'tgs', organizer: '東京ゲームショウ', awards: ['SELECTED INDIE 80'] },
       ],
     },
     ko: {
@@ -89,8 +30,8 @@ const GAME_LOCALES = {
       tagline: '소리와 인쇄 자료로 공간과 위험을 조합하는 퍼즐.',
       description: '『보이지 않는 방』은 화면 없이 소리로 풀어 나가는 퍼즐 게임입니다. 당신은 ‘괴담반’의 일원이 되어 통신으로 시각장애가 있는 요원이 위험에서 벗어나도록 안내합니다. 환경음과 인물들의 대화를 듣고, 게임에 포함된 인쇄 가능한 자료를 함께 활용해 머릿속에서 주변 환경을 재구성하고 위험을 판단하며, 조금씩 진실을 밝혀내야 합니다.',
       awardGroups: [
-        { organizer: 'BOOOM 暴造 게임 인큐베이션 운영위원회', awards: ['최고의 대상', '박수가 절로 나오는 게임플레이상', '가장 연기하지 않았으면 하는 상'] },
-        { organizer: '도쿄 게임쇼', awards: ['SELECTED INDIE 80'] },
+        { id: 'booom', organizer: 'BOOOM 暴造 게임 인큐베이션 운영위원회', awards: ['최고의 대상', '박수가 절로 나오는 게임플레이상', '가장 연기하지 않았으면 하는 상'] },
+        { id: 'tgs', organizer: '도쿄 게임쇼', awards: ['SELECTED INDIE 80'] },
       ],
     },
   },
@@ -134,13 +75,13 @@ const GAMES: GameItem[] = [
     platforms: ['Steam'],
     releaseYear: '2025',
     status: 'RELEASED',
-    coverImage: '/IMG/invisible-room-kv.png',
-    bannerImage: '/IMG/invisible-room-kv.png',
-    icon: '/IMG/invisible-room-logo.png',
+    coverImage: '/media/room.webp',
+    bannerImage: '/media/room.webp',
+    icon: '/media/room-icon.webp',
     screenshots: [],
     awardGroups: [
-      { organizer: 'BOOOM 暴造 游戏孵化组委会', awards: ['恁牛全场奖', '拍手叫好玩法奖', '最不想让它咕咕奖'] },
-      { organizer: 'Tokyo Game Show 东京电玩展', awards: ['SELECTED INDIE 80'] },
+      { id: 'booom', organizer: 'BOOOM 暴造 游戏孵化组委会', awards: ['恁牛全场奖', '拍手叫好玩法奖', '最不想让它咕咕奖'] },
+      { id: 'tgs', organizer: 'Tokyo Game Show 东京电玩展', awards: ['SELECTED INDIE 80'] },
     ],
     locales: GAME_LOCALES['invisible-room'],
     links: [{ id: 'steam', label: 'Steam', url: 'https://store.steampowered.com/app/3533210/_/', type: 'store', primary: true }],
@@ -190,4 +131,14 @@ const GAMES: GameItem[] = [
 export const DEFAULT_GAMES = GAMES.sort((a, b) => {
   const releaseValue = (year: string) => (year === 'TBA' ? Number.POSITIVE_INFINITY : Number.parseInt(year, 10));
   return releaseValue(b.releaseYear) - releaseValue(a.releaseYear);
-}).map((game, index) => ({ ...game, number: String(index + 1).padStart(2, '0') }));
+}).map((game, index) => ({ ...game, screenshots: steamShots(game.id), number: String(index + 1).padStart(2, '0') }));
+
+export function gameCopy(game: GameItem, lang: Language) {
+  const text = game.locales?.[lang];
+  return {
+    title: (lang === 'zh' ? game.titleZh : text?.title) ?? game.title,
+    tagline: (lang === 'zh' ? game.taglineZh : text?.tagline) ?? game.tagline,
+    description: (lang === 'zh' ? game.descriptionZh : text?.description) ?? game.description,
+    awards: text?.awardGroups ?? game.awardGroups ?? [],
+  };
+}

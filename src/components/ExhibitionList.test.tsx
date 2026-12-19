@@ -5,7 +5,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import App from '../App';
 import { DEFAULT_GAMES } from '../data/defaultGames';
-import { ExhibitionAlbum, ExhibitionList, EXHIBITIONS } from './ExhibitionList';
+import { ExhibitionAlbum, ExhibitionList } from './ExhibitionList';
+import { EXHIBITIONS } from '../data/exhibitions';
 
 test('exhibitions show photo covers and open multi-photo albums with the correct localized awards above the photos', () => {
   assert.deepEqual(EXHIBITIONS.map(event => event.date), ['2026-09', '2025-10']);
@@ -18,7 +19,7 @@ test('exhibitions show photo covers and open multi-photo albums with the correct
   assert.match(EXHIBITIONS[1].details.zh.venue, /东进国际中心 B1 下沉广场/);
   assert.deepEqual(EXHIBITIONS.map(event => event.photos.length), [5, 5]);
   assert.ok(!EXHIBITIONS[1].photos.includes('/exhibitions/booom-indiefair-2025/photo-01.jpg'));
-  assert.deepEqual(EXHIBITIONS.map(event => event.awardGroupIndex), [1, 0]);
+  assert.deepEqual(EXHIBITIONS.map(event => event.awardId), ['tgs', 'booom']);
   for (const event of EXHIBITIONS) {
     assert.ok(event.photos.length > 1);
     assert.equal(new Set(event.photos).size, event.photos.length);
@@ -32,7 +33,7 @@ test('exhibitions show photo covers and open multi-photo albums with the correct
   }
   const room = DEFAULT_GAMES.find(game => game.id === 'invisible-room')!;
   for (const lang of ['zh', 'en', 'ja', 'ko'] as const) {
-    const markup = renderToStaticMarkup(<ExhibitionList lang={lang} />);
+    const markup = renderToStaticMarkup(<ExhibitionList lang={lang} open={()=>{}} />);
     assert.doesNotMatch(markup, /<h[1-6]\b/);
     assert.equal((markup.match(/<time\b/g) ?? []).length, 2);
     assert.equal((markup.match(/<img\b/g) ?? []).length, 2);
@@ -41,23 +42,23 @@ test('exhibitions show photo covers and open multi-photo albums with the correct
       assert.ok(markup.includes(event.titles[lang]));
       assert.ok(markup.includes(`dateTime="${event.date}"`));
       assert.ok(markup.includes(event.date.replace('-', '.')));
-      assert.ok(markup.includes(`src="${event.photos[0]}"`));
+      assert.ok(markup.includes(`src="/media/${event.id}.webp"`));
 
-      const album = renderToStaticMarkup(<ExhibitionAlbum exhibition={event} lang={lang} />);
+      const album = renderToStaticMarkup(<ExhibitionAlbum exhibition={event} lang={lang} openGame={()=>{}} />);
       assert.doesNotMatch(album, /台风|typhoon|canceled|台風|中止|태풍|취소/i);
       assert.equal((album.match(/<dt\b/g) ?? []).length, 3);
       assert.equal((album.match(/<dd\b/g) ?? []).length, 3);
-      assert.ok(album.indexOf('<dl') < album.indexOf('<section'));
+      assert.ok(album.indexOf('<dl') > album.indexOf('event-grid'));
       for (const detail of Object.values(event.details[lang])) {
         assert.ok(album.includes(renderToStaticMarkup(<>{detail}</>)));
       }
       const groups = room.locales?.[lang]?.awardGroups ?? room.awardGroups!;
-      const group = groups[event.awardGroupIndex];
-      const otherGroup = groups[1 - event.awardGroupIndex];
-      assert.equal((album.match(/<img\b/g) ?? []).length, event.photos.length);
+      const group = groups.find(g=>g.id===event.awardId)!;
+      const otherGroup = groups.find(g=>g.id!==event.awardId)!;
+      assert.equal((album.match(/<img\b/g) ?? []).length, event.photos.length+1);
       assert.equal((album.match(/<ul\b/g) ?? []).length, 1);
       assert.equal((album.match(/viewBox="0 0 48 180"/g) ?? []).length, 2);
-      assert.ok(album.indexOf(group.organizer) < album.indexOf('<img'));
+      assert.ok(album.indexOf(group.organizer) < album.indexOf('event-grid'));
       assert.ok(album.includes(group.organizer));
       assert.ok(!album.includes(otherGroup.organizer));
       for (const award of group.awards) assert.ok(album.includes(award));
@@ -65,6 +66,8 @@ test('exhibitions show photo covers and open multi-photo albums with the correct
     }
   }
   const homepage = renderToStaticMarkup(<App />);
-  assert.match(homepage, /<header\b[\s\S]*?<button\b[^>]*>中文<\/button>/);
+  assert.match(homepage, /<header\b[\s\S]*?<button\b[^>]*>中文\s*<svg/);
+  assert.doesNotMatch(homepage, /INDIE 80|恁牛全场奖/);
+  assert.equal((homepage.match(/aria-expanded="false"/g)??[]).length,4);
   assert.ok(homepage.indexOf('KeyHero') < homepage.indexOf('东京电玩展'));
 });

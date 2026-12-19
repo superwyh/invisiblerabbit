@@ -19,26 +19,26 @@ const LaurelBranch = ({ className }: { className: string }) => (
 );
 
 export const AwardBadges = ({ groups }: { groups: AwardGroup[] }) => (
-  <div className={`grid justify-items-center gap-6 ${groups.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+  <div className={`grid justify-items-center gap-4 ${groups.length > 1 ? 'sm:grid-cols-2' : ''}`}>
     {groups.map((group) => (
-      <div key={`${group.organizer}-${group.awards.join('-')}`} className="relative flex min-h-52 w-full max-w-sm items-center justify-center px-12 py-7 text-center text-zinc-950">
-        <LaurelBranch className="pointer-events-none absolute left-0 top-1/2 h-44 w-12 -translate-y-1/2" />
-        <LaurelBranch className="pointer-events-none absolute right-0 top-1/2 h-44 w-12 -translate-y-1/2 -scale-x-100" />
+      <div key={`${group.organizer}-${group.awards.join('-')}`} className="relative flex min-h-24 w-full max-w-sm items-center justify-center px-7 py-2 text-center text-zinc-950">
+        <LaurelBranch className="pointer-events-none absolute left-0 top-1/2 h-20 w-6 -translate-y-1/2" />
+        <LaurelBranch className="pointer-events-none absolute right-0 top-1/2 h-20 w-6 -translate-y-1/2 -scale-x-100" />
         <div>
-          <ul className="space-y-2.5 font-display text-base font-semibold leading-relaxed">
+          <ul className="space-y-0.5 font-display text-xs font-semibold leading-relaxed">
             {group.awards.map((award) => (
               <li key={award} aria-label={award}>
                 {award === 'SELECTED INDIE 80' ? (
                   <>
                     <span className="block font-mono-code text-[11px] tracking-[0.2em]">SELECTED </span>
-                    <span className="mt-2 block text-2xl font-bold tracking-wide">INDIE 80</span>
+                    <span className="mt-0.5 block text-lg font-bold tracking-wide">INDIE 80</span>
                   </>
                 ) : award}
               </li>
             ))}
           </ul>
           {group.organizer && (
-            <p className="mt-5 text-xs leading-relaxed text-zinc-600">
+            <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600">
               {group.organizer}
             </p>
           )}

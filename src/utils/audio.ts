@@ -1,49 +1,26 @@
-export const playClickSound = () => {
+let shared: AudioContext | undefined;
+
+function audioContext() {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const Context = window.AudioContext || (window as any).webkitAudioContext;
+    if (!shared || shared.state === 'closed') shared = new Context();
+    if (shared.state === 'suspended') void shared.resume().catch(() => {});
+    return shared;
+  } catch { return undefined; }
+}
 
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(700, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(250, ctx.currentTime + 0.035);
-
-    gain.gain.setValueAtTime(0.06, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start();
-    osc.stop(ctx.currentTime + 0.035);
-  } catch {
-    // Audio context may be restricted before user gesture
-  }
-};
-
-export const playModalOpenSound = () => {
-  try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(340, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 0.06);
-
-    gain.gain.setValueAtTime(0.04, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start();
-    osc.stop(ctx.currentTime + 0.06);
-  } catch {
-    // Ignore audio error
-  }
-};
+function tone(from: number, to: number, duration: number, volume = 0.05) {
+  const ctx = audioContext();
+  if (!ctx) return;
+  const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
+  osc.frequency.setValueAtTime(from, now);
+  osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+  osc.start(now);
+  osc.stop(now + duration);
+}
+export const playClickSound = () => tone(700, 250, .045);
+export const playModalOpenSound = () => tone(340, 520, .08);

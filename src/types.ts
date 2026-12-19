@@ -2,7 +2,7 @@ export interface GameLink {
   id: string;
   label: string; // e.g. 'Steam', 'Itch.io', 'Epic Games', 'App Store', 'Official Site', 'Trailer'
   url: string;
-  type: 'store' | 'community' | 'media' | 'press' | 'demo';
+  type: 'store' | 'community' | 'media' | 'press';
   primary?: boolean;
 }
 
@@ -25,6 +25,7 @@ export interface LocalizedGameContent {
 }
 
 export interface AwardGroup {
+  id: string;
   organizer: string;
   awards: string[];
 }
@@ -79,7 +80,6 @@ export interface GameItem {
   awards?: string[];
   awardGroups?: AwardGroup[];
   locales?: Partial<Record<Language, LocalizedGameContent>>;
-  hasWebDemo?: boolean;
 }
 
 export interface StudioInfo {

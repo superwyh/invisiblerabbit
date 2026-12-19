@@ -72,8 +72,20 @@ if (!hasOriginRemote()) {
   process.exit(1);
 }
 
-console.log("Staging deployable files...");
-run("git", ["add", "-A"]);
+if (path.resolve(capture("git", ["rev-parse", "--show-toplevel"])) !== path.resolve(rootDir)) {
+  throw new Error("Deploy only from the site's repository root.");
+}
+const files = ["index.html", "CNAME", "package.json", "package-lock.json", ".gitignore", "tsconfig.json", "vite.config.ts"];
+const folders = ["src/", "public/IMG/", "public/fonts/", "public/exhibitions/", "public/media/", "scripts/", ".github/workflows/"];
+function checkStaged() {
+  const staged = execFileSync("git", ["diff", "--cached", "--no-renames", "--name-only", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
+  const unexpected = staged.filter(file => !files.includes(file) && !folders.some(root => file.startsWith(root)));
+  if (unexpected.length) throw new Error("Unexpected staged paths: " + unexpected.join(", "));
+}
+checkStaged();
+console.log("Staging website files only...");
+run("git", ["add", "--", ...files, ...folders]);
+checkStaged();
 
 const hasStagedChanges = (() => {
   try {

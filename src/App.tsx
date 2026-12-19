@@ -1,179 +1,140 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { GameItem, Language, StudioInfo } from './types';
-import { DEFAULT_GAMES, INITIAL_STUDIO_INFO } from './data/defaultGames';
-import { GameDetailModal } from './components/GameDetailModal';
-import { StudioAboutModal } from './components/StudioAboutModal';
-import { ExhibitionList } from './components/ExhibitionList';
-import { playClickSound, playModalOpenSound } from './utils/audio';
+import {useState, useEffect, useLayoutEffect, useRef} from 'react';
+import {AnimatePresence, MotionConfig, useReducedMotion} from 'motion/react';
+import type {Language} from './types';
+import {DEFAULT_GAMES, gameCopy} from './data/defaultGames';
+import {INITIAL_STUDIO_INFO as studio} from './data/studio';
+import type {Exhibition} from './data/exhibitions';
+import {translator} from './data/ui';
+import {currentRoute, metadata, pathFor, syncHead} from './utils/routes';
+import {playClickSound,playModalOpenSound} from './utils/audio';
+import {LanguagePicker} from './components/LanguagePicker';
+import {GameTitle} from './components/GameTitle';
+import {GameDetail} from './components/GameDetail';
+import {StudioAboutModal} from './components/StudioAboutModal';
+import {ExhibitionDialog,ExhibitionList} from './components/ExhibitionList';
 
-export default function App() {
-  const [games] = useState<GameItem[]>(DEFAULT_GAMES);
-  const [studioInfo] = useState<StudioInfo>(INITIAL_STUDIO_INFO);
-  const [selectedGame, setSelectedGame] = useState<GameItem | null>(null);
-  const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [isGamesHovered, setIsGamesHovered] = useState(false);
-  const [lang, setLang] = useState<Language>('zh');
-  const languages: Language[] = ['zh', 'en', 'ja', 'ko'];
-  const languageLabels: Record<Language, string> = { zh: '中文', en: 'EN', ja: '日本語', ko: '한국어' };
-  const studioName = lang === 'zh'
-    ? studioInfo.nameZh
-    : lang === 'en'
-      ? studioInfo.name
-      : studioInfo.locales?.[lang]?.name ?? studioInfo.name;
-  const studioTitle: Record<Language, string> = { zh: '查看工作室介绍', en: 'About Studio', ja: 'スタジオ紹介', ko: '스튜디오 소개' };
+export default function App(){
+  const [{id,lang},setRoute]=useState(currentRoute);
+  const [about,setAbout]=useState(false);
+  const [event,setEvent]=useState<Exhibition|null>(null);
+  const [mounted,setMounted]=useState<string[]>(()=>id?[id]:[]);
+  const [hover,setHover]=useState('');
+  const [focus,setFocus]=useState('');
+  const brand=useRef<HTMLButtonElement>(null);
+  const team=useRef<HTMLDivElement>(null);
+  const reduced=useReducedMotion();
+  const t=translator(lang);
+  const hot=event||about ? '' : hover||focus;
+  const first=useRef(true);
 
-  const handleOpenAbout = () => {
-    playModalOpenSound();
-    setIsAboutOpen(true);
-  };
+  useEffect(()=>{
+    const handle=()=>{ setEvent(null);setAbout(false);setRoute(currentRoute()); };
+    const prior=history.scrollRestoration;
+    history.scrollRestoration='manual';
+    window.addEventListener('popstate',handle);
+    return ()=>{window.removeEventListener('popstate',handle);history.scrollRestoration=prior;};
+  },[]);
+  useLayoutEffect(()=>{syncHead(id,lang);},[id,lang]);
+  useLayoutEffect(()=>{
+    if(!about) return;
+    team.current?.querySelector('button')?.focus({preventScroll:true});
+    return ()=>{requestAnimationFrame(()=>brand.current?.focus({preventScroll:true}));};
+  },[about]);
+  useLayoutEffect(()=>{
+    setMounted(old=>id && !old.includes(id)?[...old,id]:old);
+    const cleanup=window.setTimeout(()=>setMounted(id?[id]:[]),reduced?570:680);
+    const title=id?document.getElementById('title-'+id):null;
+    const initial=first.current;
+    // Strict Mode may run the mount effect twice before the first frame.
+    const markReady=window.requestAnimationFrame(()=>{first.current=false;});
+    if(!initial && title) title.focus({preventScroll:true});
+    if(!id && initial) return ()=>{clearTimeout(cleanup);cancelAnimationFrame(markReady);};
+    // Follow the header as the preceding game folds, without native scroll anchoring.
+    const start=performance.now(), from=window.scrollY, duration=initial?0:(reduced?540:650);
+    let frame=0, canceled=false;
+    const stop=()=>{canceled=true;cancelAnimationFrame(frame);};
+    function align(){
+      if(canceled) return;
+      const progress=duration?Math.min(1,(performance.now()-start)/duration):1;
+      const to=title?Math.max(0,title.getBoundingClientRect().top+window.scrollY-(innerWidth<620?48:32)):0;
+      window.scrollTo({top:from+(to-from)*(1-(1-progress)**3),behavior:'instant'});
+      if(progress<1) frame=requestAnimationFrame(align);
+    }
+    frame=requestAnimationFrame(align);
+    window.addEventListener('wheel',stop,{passive:true});
+    window.addEventListener('touchstart',stop,{passive:true});
+    return ()=>{stop();cancelAnimationFrame(markReady);clearTimeout(cleanup);window.removeEventListener('wheel',stop);window.removeEventListener('touchstart',stop);};
+  },[id,reduced]);
 
-  const handleSelectGame = (game: GameItem) => {
-    playModalOpenSound();
-    setSelectedGame(game);
-  };
-
-  const handleToggleLang = () => {
+  function select(next:string|null){
+    setEvent(null);
+    setHover('');
+    if(next===id) {
+      // Wait for the native exhibition dialog to release focus and scroll lock.
+      requestAnimationFrame(()=>{
+        const button=document.getElementById('title-'+next);
+        button?.focus({preventScroll:true});
+        button?.scrollIntoView({block:'start',behavior:'smooth'});
+      });
+      return;
+    }
+    next?playModalOpenSound():playClickSound();
+    const url=new URL(location.href);
+    url.pathname=pathFor(next);
+    url.searchParams.set('lang',lang);
+    history.pushState(null,'',url);
+    setRoute({id:next,lang});
+  }
+  function change(language:Language) {
     playClickSound();
-    setLang((prev) => languages[(languages.indexOf(prev) + 1) % languages.length]);
-  };
-
-  return (
-    <div className="min-h-screen bg-white text-zinc-900 flex flex-col justify-between font-sans selection:bg-zinc-900 selection:text-white px-8 sm:px-16 py-10 sm:py-16">
-
-      {/* Top Header: Left Studio Name (Clickable for Intro), Right Language Switcher */}
-      <motion.header
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="flex items-center justify-end"
-      >
-        <button
-          onClick={handleToggleLang}
-          className="text-xs font-mono-code text-zinc-400 hover:text-zinc-900 transition-colors uppercase tracking-wider cursor-pointer"
-        >
-          {languageLabels[lang]}
-        </button>
-      </motion.header>
-
-      {/* Main Content: Pure white clean list of Game Name + Release Year */}
-      <main className="my-auto py-12 max-w-xl w-full mx-auto">
-        <button
-          onClick={handleOpenAbout}
-          className="mb-8 flex w-full items-center justify-center gap-2 font-display text-base sm:text-lg tracking-[0.12em] font-bold text-zinc-500 hover:text-zinc-900 transition-colors uppercase cursor-pointer"
-          title={studioTitle[lang]}
-        >
-          <img src="/IMG/logo.png" alt="" aria-hidden="true" className="h-5 w-auto shrink-0 sm:h-6" />
-          <span>{studioName}</span>
-        </button>
-        <div
-          className="flex flex-col gap-5 py-1"
-          onMouseEnter={() => setIsGamesHovered(true)}
-          onMouseLeave={() => setIsGamesHovered(false)}
-        >
-          {games.map((game, idx) => {
-            const titleToShow = lang === 'zh'
-              ? game.titleZh ?? game.title
-              : lang === 'en'
-                ? game.title
-                : game.locales?.[lang]?.title ?? game.title;
-
-            const taglineToShow = lang === 'zh'
-              ? game.taglineZh ?? game.tagline
-              : lang === 'en'
-                ? game.tagline
-                : game.locales?.[lang]?.tagline ?? game.taglineZh ?? game.tagline;
-
-            return (
-              <motion.div
-                key={game.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ x: 4 }}
-                onClick={() => handleSelectGame(game)}
-                className="cursor-pointer group flex items-center justify-between py-1 transition-colors"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  {game.icon ? (
-                    <img
-                      src={game.icon}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-6 w-6 shrink-0 rounded-sm object-cover sm:h-7 sm:w-7"
-                    />
-                  ) : (
-                    <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center text-lg sm:h-7 sm:w-7">
-                      {game.iconEmoji ?? '🎮'}
-                    </span>
-                  )}
-                  <h2 className="shrink-0 font-display text-sm sm:text-base font-normal text-zinc-800 group-hover:text-zinc-950 transition-colors">
-                    {titleToShow}
-                  </h2>
-                  <AnimatePresence>
-                    {isGamesHovered && (
-                      <motion.span
-                        key={`tagline-${game.id}`}
-                        initial={{ opacity: 0, x: -8, filter: 'blur(2px)' }}
-                        animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                        exit={{ opacity: 0, x: -6, filter: 'blur(1px)' }}
-                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                        className="min-w-0 truncate text-xs sm:text-sm text-zinc-400 group-hover:text-zinc-600 transition-colors font-normal ml-2 sm:ml-3"
-                      >
-                        {taglineToShow}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-                <div className="shrink-0 ml-4 flex items-center justify-end">
-                  <AnimatePresence>
-                    {!isGamesHovered && (
-                      <motion.span
-                        key={`year-${game.id}`}
-                        initial={{ opacity: 0, x: 8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 8 }}
-                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                        className="text-xs font-mono-code text-zinc-400 group-hover:text-zinc-500 transition-colors"
-                      >
-                        {game.releaseYear}
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-        <ExhibitionList lang={lang} />
+    const url=new URL(location.href);
+    url.searchParams.set('lang',language);
+    history.replaceState(null,'',url);
+    setRoute({id,lang:language});
+  }
+  function openEvent(item:Exhibition){playModalOpenSound();setEvent(item);}
+  return <MotionConfig reducedMotion="user">
+    <div className="studio font-sans" inert={about} onKeyDown={e=>{
+      if(e.key==='Escape' && !e.defaultPrevented && !event && id){
+        document.getElementById('title-'+id)?.focus({preventScroll:true});
+        select(null);
+      }
+    }}>
+      <header className="corner"><LanguagePicker lang={lang} change={change}/></header>
+      {hot==='invisible-room' && hot!==id && <div aria-hidden className="interference"/>}
+      <main className="portfolio">
+        <h1><button ref={brand} className="brand font-display" title={t('about')} aria-haspopup="dialog"
+          onClick={()=>{playModalOpenSound();setAbout(true);}}>
+          <img src="/media/rabbit.webp" width={25} height={32} alt=""/>{metadata(null,lang).name}
+        </button></h1>
+        <section aria-label={t('games')} className="games">
+        {DEFAULT_GAMES.map(game=>{
+          const copy=gameCopy(game,lang), expanded=game.id===id;
+          return <article key={game.id} className={'work '+game.id+(expanded?' expanded':'')+(game.id===hot&&!expanded?' hot':'')}>
+            <h2><button className="game-toggle" id={'title-'+game.id}
+              aria-expanded={expanded} aria-label={copy.title+' · '+game.releaseYear}
+              aria-describedby={expanded?undefined:'tag-'+game.id} aria-controls={'panel-'+game.id}
+              onPointerEnter={e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){setFocus('');setHover(game.id);}}}
+              onPointerLeave={()=>setHover('')}
+              onFocus={e=>{if(e.currentTarget.matches(':focus-visible')){setHover('');setFocus(game.id);}}}
+              onBlur={()=>setFocus('')}
+              onClick={()=>select(expanded?null:game.id)}>
+              <GameTitle game={game} title={copy.title}/>
+              <time dateTime={game.releaseYear}>{game.releaseYear}</time>
+              <span className="game-tag" id={'tag-'+game.id}>{copy.tagline}</span>
+            </button></h2>
+            <div className="fold" id={'panel-'+game.id} inert={!expanded} aria-hidden={!expanded}>
+              <div>{(expanded||mounted.includes(game.id)) && <GameDetail game={game} lang={lang} select={select} openEvent={openEvent}/>}</div>
+            </div>
+          </article>;
+        })}
+        </section>
+        <ExhibitionList lang={lang} open={openEvent}/>
       </main>
-
-      {/* Footer: Clean empty spacing */}
-      <footer className="h-6" />
-
-      {/* Simplified Studio Intro Modal */}
-      <AnimatePresence>
-        {isAboutOpen && (
-          <StudioAboutModal
-            studioInfo={studioInfo}
-            lang={lang}
-            onClose={() => setIsAboutOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Simplified Clean Game Detail Modal */}
-      <AnimatePresence>
-        {selectedGame && (
-          <GameDetailModal
-            game={selectedGame}
-            allGames={games}
-            lang={lang}
-            onClose={() => setSelectedGame(null)}
-            onSelectGame={(g) => setSelectedGame(g)}
-          />
-        )}
-      </AnimatePresence>
     </div>
-  );
+    {event && <ExhibitionDialog exhibition={event} lang={lang} close={()=>setEvent(null)} openGame={select}/>}
+    <div className="font-sans" ref={team} role={about?'dialog':undefined} aria-modal={about||undefined} aria-label={about?t('about'):undefined}>
+      <AnimatePresence>{about && <StudioAboutModal studioInfo={studio} lang={lang} onClose={()=>setAbout(false)}/>}</AnimatePresence>
+    </div>
+  </MotionConfig>;
 }

@@ -1,4 +1,4 @@
-import {useState, useEffect, useLayoutEffect, useRef} from 'react';
+import {useState, useEffect, useLayoutEffect, useRef, type MouseEvent} from 'react';
 import {AnimatePresence, MotionConfig, useReducedMotion} from 'motion/react';
 import type {Language} from './types';
 import {DEFAULT_GAMES, gameCopy} from './data/defaultGames';
@@ -6,9 +6,11 @@ import {INITIAL_STUDIO_INFO as studio} from './data/studio';
 import type {Exhibition} from './data/exhibitions';
 import {translator} from './data/ui';
 import {currentRoute, metadata, pathFor, syncHead} from './utils/routes';
-import {playClickSound,playModalOpenSound} from './utils/audio';
+import {playClickSound,playModalOpenSound,playGameSound,playShutter} from './utils/audio';
+import {createImagePreloader} from './utils/imagePreload';
 import {LanguagePicker} from './components/LanguagePicker';
 import {GameTitle} from './components/GameTitle';
+import {Rabbit,useRabbitFlight} from './components/Rabbit';
 import {GameDetail} from './components/GameDetail';
 import {StudioAboutModal} from './components/StudioAboutModal';
 import {ExhibitionDialog,ExhibitionList} from './components/ExhibitionList';
@@ -21,12 +23,21 @@ export default function App(){
   const [hover,setHover]=useState('');
   const [focus,setFocus]=useState('');
   const brand=useRef<HTMLButtonElement>(null);
+  const eventOrigin=useRef<HTMLElement|null>(null);
   const team=useRef<HTMLDivElement>(null);
+  useRabbitFlight(about,brand,team);
   const reduced=useReducedMotion();
   const t=translator(lang);
   const hot=event||about ? '' : hover||focus;
   const first=useRef(true);
+  const [images]=useState(createImagePreloader);
+  const blankClick=useRef<{x:number; y:number; time:number; overlay:boolean} | null>(null);
 
+  useEffect(images.start,[images]);
+  useEffect(()=>{
+    const target=event?.id || (about?'studio':hot||id);
+    if(target) images.prioritize(target);
+  },[images,hot,id,event,about]);
   useEffect(()=>{
     const handle=()=>{ setEvent(null);setAbout(false);setRoute(currentRoute()); };
     const prior=history.scrollRestoration;
@@ -78,7 +89,7 @@ export default function App(){
       });
       return;
     }
-    next?playModalOpenSound():playClickSound();
+    next?playGameSound(next):playClickSound();
     const url=new URL(location.href);
     url.pathname=pathFor(next);
     url.searchParams.set('lang',lang);
@@ -92,8 +103,33 @@ export default function App(){
     history.replaceState(null,'',url);
     setRoute({id,lang:language});
   }
-  function openEvent(item:Exhibition){playModalOpenSound();setEvent(item);}
+  function openEvent(item:Exhibition,origin:HTMLElement|null=null){
+    eventOrigin.current=origin;
+    playShutter();
+    setEvent(item);
+  }
+  function handlePageClick(e:MouseEvent<HTMLDivElement>) {
+    const previous=blankClick.current;
+    blankClick.current=null;
+    if (e.button!==0 || !e.detail || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const target=e.target as Element;
+    const blank=!target.closest('button,a,img,svg,input,textarea,select,[contenteditable],p,li,dt,dd,span,time,h2,h3,h4,output');
+    // The first click can dismiss a backdrop. Catch the second even if its target changed.
+    if(previous && (blank || previous.overlay) && (e.detail===2 || e.timeStamp-previous.time<360)
+       && Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<8) {
+      e.preventDefault();
+      e.stopPropagation();
+      setAbout(false);
+      setEvent(null);
+      setFocus('');
+      setHover('');
+      if(id) select(null);
+    } else if(blank) {
+      blankClick.current={x:e.clientX,y:e.clientY,time:e.timeStamp,overlay:!!target.closest('dialog,[role="dialog"]')};
+    }
+  }
   return <MotionConfig reducedMotion="user">
+    <div onClickCapture={handlePageClick}>
     <div className="studio font-sans" inert={about} onKeyDown={e=>{
       if(e.key==='Escape' && !e.defaultPrevented && !event && id){
         document.getElementById('title-'+id)?.focus({preventScroll:true});
@@ -104,8 +140,9 @@ export default function App(){
       {hot==='invisible-room' && hot!==id && <div aria-hidden className="interference"/>}
       <main className="portfolio">
         <h1><button ref={brand} className="brand font-display" title={t('about')} aria-haspopup="dialog"
+          onPointerEnter={()=>images.prioritize('studio')} onFocus={()=>images.prioritize('studio')}
           onClick={()=>{playModalOpenSound();setAbout(true);}}>
-          <img src="/media/rabbit.webp" width={25} height={32} alt=""/>{metadata(null,lang).name}
+          <Rabbit/>{metadata(null,lang).name}
         </button></h1>
         <section aria-label={t('games')} className="games">
         {DEFAULT_GAMES.map(game=>{
@@ -124,17 +161,18 @@ export default function App(){
               <span className="game-tag" id={'tag-'+game.id}>{copy.tagline}</span>
             </button></h2>
             <div className="fold" id={'panel-'+game.id} inert={!expanded} aria-hidden={!expanded}>
-              <div>{(expanded||mounted.includes(game.id)) && <GameDetail game={game} lang={lang} select={select} openEvent={openEvent}/>}</div>
+              <div>{(expanded||mounted.includes(game.id)) && <GameDetail game={game} expanded={expanded} lang={lang} select={select} openEvent={openEvent}/>}</div>
             </div>
           </article>;
         })}
         </section>
-        <ExhibitionList lang={lang} open={openEvent}/>
+        <ExhibitionList lang={lang} open={openEvent} prioritize={images.prioritize}/>
       </main>
     </div>
-    {event && <ExhibitionDialog exhibition={event} lang={lang} close={()=>setEvent(null)} openGame={select}/>}
+    {event && <ExhibitionDialog exhibition={event} origin={eventOrigin.current} lang={lang} close={()=>setEvent(null)} openGame={select}/>}
     <div className="font-sans" ref={team} role={about?'dialog':undefined} aria-modal={about||undefined} aria-label={about?t('about'):undefined}>
       <AnimatePresence>{about && <StudioAboutModal studioInfo={studio} lang={lang} onClose={()=>setAbout(false)}/>}</AnimatePresence>
+    </div>
     </div>
   </MotionConfig>;
 }

@@ -3,11 +3,13 @@ import {DEFAULT_GAMES, gameCopy} from '../data/defaultGames';
 import {translator} from '../data/ui';
 import {EXHIBITIONS, type Exhibition} from '../data/exhibitions';
 import {AwardBadges} from './AwardBadges';
+import {GameArt} from './GameArt';
 import {Gallery} from './Gallery';
 import type {GameItem, Language} from '../types';
 import {playClickSound} from '../utils/audio';
 
-export function GameDetail({game,lang,select,openEvent}: {
+export function GameDetail({game,lang,select,openEvent,expanded=true}: {
+  expanded?:boolean;
   game:GameItem; lang:Language; select:(id:string)=>void; openEvent:(e:Exhibition)=>void
 }) {
   const t=translator(lang), copy=gameCopy(game,lang);
@@ -19,8 +21,7 @@ export function GameDetail({game,lang,select,openEvent}: {
         {link.label}<ArrowUpRight size={15} aria-hidden/>
       </a>)}
     </div>
-    <img className="key-art" src={game.coverImage} alt={copy.title}
-      width={game.id==='fight-with-keys'?460:1280} height={game.id==='fight-with-keys'?215:720}/>
+    <GameArt game={game} title={copy.title} expanded={expanded}/>
     <p className="synopsis">{copy.description}</p>
     {game.screenshots.length>0 && <section aria-label={t('shots')}>
       <Gallery lang={lang} title={copy.title+' · '+t('shots')} images={game.screenshots.map(s=>s.url)} shots/>

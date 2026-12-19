@@ -1,6 +1,11 @@
-.overlay{margin:auto;padding:0;background:#fff;width:min(740px,100% - 28px);max-width:none;max-height:92dvh;border-radius:9px;overscroll-behavior:contain;animation:dialog-in .32s cubic-bezier(.2,.82,.24,1)}
-.overlay::backdrop{background:#10101466;backdrop-filter:blur(4px)}
-@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.982)}}
+.overlay{margin:auto;padding:0;background:#fff;width:min(740px,100% - 28px);max-width:none;max-height:92dvh;border-radius:9px;overscroll-behavior:contain}
+.overlay::backdrop{background:#10101466;backdrop-filter:blur(4px);animation:shade-in .32s ease both}
+.overlay.closing::backdrop{animation:shade-out .28s ease both}
+.album.closing::backdrop{animation-duration:.4s}
+.overlay.closing .dialog-frame{pointer-events:none}
+@keyframes shade-in{from{opacity:0}to{opacity:1}}
+@keyframes shade-out{from{opacity:1}to{opacity:0}}
+.travelling-cover{position:fixed;left:0;top:0;z-index:4;object-fit:cover;border-radius:4px;pointer-events:none;max-width:none}
 .dialog-frame{padding:0 clamp(16px,4vw,28px) 22px}
 .dialog-frame>header{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:10px;position:sticky;top:0;z-index:2;background:#fff}
 .dialog-frame h2{font-size:21px;font-weight:600}
@@ -17,8 +22,8 @@
 .event-game{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px;justify-self:center;text-align:left}
 .event-game img{width:36px;border-radius:4px}
 .event-game:hover{text-decoration:underline;text-underline-offset:4px}
-.photo-controls{display:flex;justify-content:center;align-items:center;gap:14px;font:13px var(--mono);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#19191be8;border-radius:28px;padding-inline:6px}
-.lightbox{background:transparent;color:white;width:100dvw;max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
+.photo-controls{color:#fff;display:flex;justify-content:center;align-items:center;gap:14px;font:13px var(--mono);position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#19191be8;border-radius:28px;padding-inline:6px}
+.overlay.lightbox{background:transparent;color:white;width:100dvw;max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:hidden}
 .lightbox::backdrop{background:#101011f5}
 .lightbox[open]{display:grid;place-items:center}
 .lightbox .dialog-frame{padding:0;position:relative;width:fit-content;max-width:100%}
@@ -29,20 +34,28 @@
 .lightbox .dialog-frame h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .lightbox .dismiss{background:white;width:48px;height:48px;border-radius:50%;box-shadow:0 2px 14px #1010144a;outline-offset:3px}
 .lightbox .dismiss svg{width:26px;height:26px}
-.full-photo{display:block;cursor:zoom-out!important;touch-action:pan-y pinch-zoom!important}
-.full-photo img{width:auto;height:auto;max-width:calc(100dvw - 32px);max-height:calc(100dvh - 32px);object-fit:contain;animation:dialog-in .25s ease-out}
+.full-photo{
+  --y-gap:32px;--x-gap:32px;
+  width:min(var(--native),100dvw - var(--x-gap),(100dvh - var(--y-gap))*var(--ratio));
+  aspect-ratio:var(--ratio);display:block;overflow:hidden;position:relative;
+  user-select:none;cursor:zoom-out!important;touch-action:pan-y pinch-zoom!important;
+}
+.photo-track,.photo-slide,.photo-slide img{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.photo-slide img{object-fit:contain}
+.photo-slide .photo-preview{filter:blur(3px);clip-path:inset(1%)}
 .lightbox:has(.photo-controls) .dialog-frame{padding-bottom:54px}
-.lightbox:has(.photo-controls) .full-photo img{max-height:calc(100dvh - 86px)}
+.lightbox:has(.photo-controls) .full-photo{--y-gap:86px}
 .lightbox .photo-controls{bottom:0}
 .shot-strip,.event-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .event-grid{aspect-ratio:2.42;grid-template-rows:repeat(2,minmax(0,1fr))}
-.event-grid button:first-child{grid-area:1 / 1 / 3 / 3}
+.event-grid button:first-child{grid-area:1 / 1 / 3 / 3;z-index:1}
 :is(.shot-strip,.event-grid) button{cursor:zoom-in!important;overflow:hidden;position:relative;border-radius:3px}
 :is(.shot-strip,.event-grid) img{transition:transform .28s;width:100%;height:100%;object-fit:cover}
 :is(.shot-strip,.event-grid) svg{position:absolute;bottom:8px;right:8px;filter:drop-shadow(0 0 3px #111);color:#fff;opacity:0;transition:opacity .2s}
 :is(.shot-strip,.event-grid) button:is(:hover,:focus-visible) img{transform:scale(1.045)}
 :is(.shot-strip,.event-grid) button:is(:hover,:focus-visible) svg{opacity:1}
 @media(max-width:580px){
+  html:has(.overlay[open]){scrollbar-gutter:auto}
   .shot-strip{grid-template-columns:repeat(2,1fr)}
   .dialog-frame h2{font-size:17px}
   .album-body dl{font-size:12px;gap:5px 10px}
@@ -51,6 +64,6 @@
   .event-game img{width:26px}
   .event-grid{aspect-ratio:1.25;grid-template-rows:2.6fr 1fr;gap:5px}
   .event-grid button:first-child{grid-area:1 / 1 / 2 / 5}
-  .full-photo img{max-width:100dvw}
+  .full-photo{--x-gap:0px}
   .lightbox .dialog-frame>header{left:auto;right:12px;top:10px}
 }

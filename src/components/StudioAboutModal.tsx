@@ -54,9 +54,9 @@ export const StudioAboutModal: React.FC<StudioAboutModalProps> = ({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-zinc-950/20 backdrop-blur-xs"
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 10 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-xl border border-zinc-200 p-6 sm:p-8 space-y-6"
@@ -86,6 +86,8 @@ export const StudioAboutModal: React.FC<StudioAboutModalProps> = ({
         {/* Studio Manifesto / Intro */}
         <div className="text-sm text-zinc-600 leading-relaxed font-normal space-y-2">
           <img
+            data-studio-logo=""
+            width={2003} height={2618}
             src="/IMG/logo.png"
             alt="不见兔"
             className="h-9 sm:h-11 w-auto object-contain mb-5"

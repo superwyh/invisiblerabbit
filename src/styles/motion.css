@@ -1,10 +1,61 @@
-.brand:is(:hover,:focus-visible) img{animation:hop .62s cubic-bezier(.24,.76,.25,1)}
+.rabbit-mark,.rabbit-body,.rabbit-flight{display:block;width:24.5px;height:32px}
+.rabbit-body{position:relative;transform-origin:50% 95%}
+.rabbit-flight{position:fixed;top:0;left:0;pointer-events:none;z-index:100;transform-origin:top left}
+.studio[inert] .rabbit-body{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .brand:is(:hover,:focus-visible) .rabbit-body{animation:hop .62s cubic-bezier(.24,.76,.25,1)}
+}
+@media screen{
+  .rabbit-body i{position:absolute;top:50%;left:59%;width:5px;height:5px;translate:-50% -50%;background:#0b0708;border-radius:50%}
+  .rabbit-body i+i{left:84%}
+  .rabbit-body i::before{
+    content:"";position:absolute;width:2px;height:2px;left:1.5px;top:1.5px;border-radius:50%;background:#fff;
+    translate:var(--gaze-x,0) var(--gaze-y,0);transition:translate .12s;animation:blink 7.6s infinite
+  }
+}
+@keyframes blink{0%,31%,33.6%,79%,81.6%,100%{scale:1 1}32.3%,80.3%{scale:1 .04}}
 @keyframes hop{20%{transform:scale(1.17,.8)}48%{transform:translateY(-10px) rotate(-10deg)}73%{transform:scale(1.13,.89)}85%{transform:translateY(-3px)}}
 .expanded .detail-top,.expanded .synopsis,.expanded .detail>section{animation:unfold-copy .52s cubic-bezier(.25,.7,.2,1) both}
-.expanded .key-art{transform-origin:50% 0;animation:unfold-art .74s cubic-bezier(.25,.73,.21,1) both}
 .expanded .synopsis{animation-delay:.2s}
 .expanded .detail>section{animation-delay:.28s}
 .expanded .game-icon{animation:lift-icon .5s cubic-bezier(.25,.73,.21,1)}
 @keyframes unfold-copy{from{opacity:0;transform:translateY(-12px)}}
-@keyframes unfold-art{0%{clip-path:inset(0 0 100% 0 round 5px);transform:scale(.965);opacity:.3}100%{clip-path:inset(0 0 0 0 round 5px);transform:none;opacity:1}}
 @keyframes lift-icon{40%{transform:translateY(-4px) rotate(-4deg) scale(1.1)}}
+.game-art{position:relative;overflow:hidden;border-radius:5px;isolation:isolate}
+.game-art .key-art{display:block}
+.assembly,.beam,.tuning{position:absolute;inset:0;pointer-events:none;opacity:0}
+.invisible-room .game-art{background:#151518}
+.game-art .tuning{inset:-24% 0;background:repeating-linear-gradient(#0006 0 1px,transparent 1px 4px),linear-gradient(transparent 28%,#ffffffc2 32%,#09090973 39%,transparent 52%)}
+.game-art .beam{top:50%;height:3px;bottom:auto;background:white;box-shadow:0 0 6px white,0 0 14px #82d6ff}
+.assembly{display:flex}
+.assembly i{display:block;background-image:var(--art);image-rendering:pixelated}
+.fight-with-keys .assembly i{position:absolute;width:calc(100% / 14 + .3px);height:calc(100% / 7 + .3px);background-size:1400% 700%}
+.key-hero .assembly span{width:25%;position:relative;display:grid;place-items:center}
+.key-hero .assembly i{position:absolute;inset:0;background-size:400% 100%}
+.key-hero .assembly b{
+  position:relative;display:grid;place-items:center;border:2px solid #413d66;border-bottom-width:5px;
+  font:800 clamp(17px,5vw,26px)/1 'Segoe UI Symbol',sans-serif;color:#302a54;background:#eef1ff;
+  border-radius:6px;width:clamp(33px,7vw,48px);aspect-ratio:1;box-shadow:0 3px 0 #1c193c40
+}
+.work:not(.expanded) .detail>:not(.game-art){opacity:0;transition:opacity .15s}
+.fight-with-keys.expanded .synopsis{animation-delay:.38s}
+
+@media screen{
+  .laurels:not(.bloom){opacity:0}
+  .laurels.bloom path{stroke-dasharray:1;animation:draw-stem .52s .06s ease-out both}
+  .laurels.bloom svg g{transform-box:fill-box;transform-origin:center;animation:sprout .26s var(--sprout) ease-out both}
+  .laurels svg g:nth-of-type(1){--sprout:540ms}
+  .laurels svg g:nth-of-type(2){--sprout:497ms}
+  .laurels svg g:nth-of-type(3){--sprout:454ms}
+  .laurels svg g:nth-of-type(4){--sprout:411ms}
+  .laurels svg g:nth-of-type(5){--sprout:368ms}
+  .laurels svg g:nth-of-type(6){--sprout:325ms}
+  .laurels svg g:nth-of-type(7){--sprout:282ms}
+  .laurels svg g:nth-of-type(8){--sprout:239ms}
+  .laurels svg g:nth-of-type(9){--sprout:196ms}
+  .laurels svg g:nth-of-type(10){--sprout:153ms}
+  .laurels svg g:nth-of-type(11){--sprout:110ms}
+  .laurels.bloom>div>div{animation:unfold-copy .37s .37s ease-out both}
+}
+@keyframes draw-stem{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sprout{from{opacity:0;scale:.1}72%{opacity:1;scale:1.1}to{opacity:1;scale:1}}

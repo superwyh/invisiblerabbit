@@ -26,14 +26,15 @@ export function ExhibitionAlbum({ exhibition, lang, openGame }: Props) {
     )}</dl>
   </div>;
 }
-export function ExhibitionDialog({close,...props}: Props & {close:()=>void}) {
-  return <Dialog lang={props.lang} title={props.exhibition.titles[props.lang]} close={close}>
-    <ExhibitionAlbum {...props}/>
+export function ExhibitionDialog({close,origin,...props}: Props & {close:()=>void;origin:HTMLElement|null}) {
+  return <Dialog lang={props.lang} title={props.exhibition.titles[props.lang]} close={close} origin={()=>origin}>
+    {()=><ExhibitionAlbum {...props}/>}
   </Dialog>;
 }
-export function ExhibitionList({lang,open}:{lang:Language;open:(e:Exhibition)=>void}) {
+export function ExhibitionList({lang,open,prioritize}:{lang:Language;open:(e:Exhibition,origin:HTMLElement)=>void;prioritize?:(id:string)=>void}) {
   return <section aria-label={translator(lang)('events')} className="events">
-    {EXHIBITIONS.map(e=><button key={e.id} aria-haspopup="dialog" onClick={()=>open(e)}>
+    {EXHIBITIONS.map(e=><button key={e.id} aria-haspopup="dialog" onClick={click=>open(e,click.currentTarget)}
+      onPointerEnter={()=>prioritize?.(e.id)} onFocus={()=>prioritize?.(e.id)}>
       <img src={'/media/'+e.id+'.webp'} width={550} height={310} alt=""/>
       <span className="font-display">{e.titles[lang]}</span>
       <time dateTime={e.date}>{e.date.replace('-','.')}</time>

@@ -40,9 +40,9 @@ html:has(dialog[open],.studio[inert]){overflow:hidden}
 .hot .game-tag{opacity:1;transform:none}
 .expanded .game-tag{visibility:hidden}
 .expanded .game-name{font-weight:650}
-.fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .63s cubic-bezier(.32,.04,.18,1),opacity .19s}
+.fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .61s cubic-bezier(.64,.03,.54,.94),opacity .17s .45s}
 .fold>div{min-height:0;overflow:hidden}
-.expanded .fold{grid-template-rows:1fr;opacity:1;transition: grid-template-rows .63s cubic-bezier(.32,.04,.18,1), opacity .4s .07s}
+.expanded .fold{grid-template-rows:1fr;opacity:1;transition: grid-template-rows .63s cubic-bezier(.26,.12,.18,1), opacity .12s}
 .detail{padding:0 3px 25px;margin:0 -3px;display:grid;min-width:0;gap:20px;grid-template-columns:minmax(0,1fr)}
 .detail-top{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px;color:var(--muted);line-height:1.75}
 .detail-top a{display:flex;align-items:center;gap:4px;font-weight:560;color:#18181c;min-height:35px;flex-shrink:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#adadb5}
@@ -93,11 +93,11 @@ html:has(dialog[open],.studio[inert]){overflow:hidden}
   :lang(ja) .brand,:lang(en) .brand{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){
-  .studio .expanded .detail>*{animation:soft-reveal .48s ease both}
-  .studio .fold{transition:grid-template-rows .52s ease-in-out,opacity .38s ease}
-  .overlay,.overlay .full-photo img{animation:soft-reveal .25s ease both}
+  .studio .expanded .detail>:not(.game-art){animation:soft-reveal .48s ease both}
+  .studio .fold{transition:grid-template-rows .52s cubic-bezier(.65,0,.5,1),opacity .14s .38s}
+  .studio .expanded .fold{transition:grid-template-rows .52s cubic-bezier(.24,.15,.2,1),opacity .12s}
   @keyframes soft-reveal{from{opacity:0}to{opacity:1}}
   .studio .brand img{animation:none}
-  .studio .brand:is(:hover,:focus-visible) img{transform:rotate(-5deg);transition:transform .24s ease}
+  .studio .brand:is(:hover,:focus-visible) .rabbit-body{transform:rotate(-5deg);transition:transform .24s ease}
   .studio .hot .game-tag{transform:none}
 }
